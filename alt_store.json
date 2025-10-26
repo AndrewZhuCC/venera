@@ -13,15 +13,15 @@
       "bundleIdentifier": "com.github.wgh136.venera",
       "developerName": "wgh136",
       "subtitle": "A comic reader that supports reading local and network comics",
-      "version": "1.5.0",
-      "versionDate": "2025-09-03",
-      "versionDescription": "1. Upgrade Flutter to 3.35.2\r\n2. Fix incorrect mouse scroll speed (462)\r\n3. Temporary workaround for Hyper OS multi-window display issue (467)\r\n4. Add support for per-comic custom reader settings (459)\r\n5. Add option to ignore certificate errors (485)\r\n6. Add configurable mouse scroll speed setting (471)\r\n7. [JS Engine] Fix \"onResponse\" API\r\n8. [JS Engine] Fix invalid stack trace\r\n9. [JS Engine] Add \"compute\" API\r\n10. Refactor category options\r\n11. Add headless mode. 476",
-      "downloadURL": "https://github.com/venera-app/venera/releases/download/v1.5.0/venera-ios-1.5.0%2B150.ipa",
+      "version": "1.5.3",
+      "versionDate": "2025-10-13",
+      "versionDescription": "1. Fix an issue where the app freezes after swiping back on Android. 544\r\n2. Enable minification when building for Android. 547\r\n3. Prevent the app from creating an archive download task when the archive URL is an empty string.",
+      "downloadURL": "https://github.com/venera-app/venera/releases/download/v1.5.3/venera-ios-1.5.3%2B153.ipa",
       "localizedDescription": "A comic reader that supports reading local and network comics",
       "iconURL": "https://raw.githubusercontent.com/venera-app/venera/master/assets/app_icon.png",
       "tintColor": "#0784FC",
       "category": "utilities",
-      "size": 15046636,
+      "size": 15047841,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
@@ -40,11 +40,11 @@
       },
       "versions": [
         {
-          "version": "1.5.0",
-          "date": "2025-09-03",
-          "localizedDescription": "1. Upgrade Flutter to 3.35.2\r\n2. Fix incorrect mouse scroll speed (462)\r\n3. Temporary workaround for Hyper OS multi-window display issue (467)\r\n4. Add support for per-comic custom reader settings (459)\r\n5. Add option to ignore certificate errors (485)\r\n6. Add configurable mouse scroll speed setting (471)\r\n7. [JS Engine] Fix \"onResponse\" API\r\n8. [JS Engine] Fix invalid stack trace\r\n9. [JS Engine] Add \"compute\" API\r\n10. Refactor category options\r\n11. Add headless mode. 476",
-          "downloadURL": "https://github.com/venera-app/venera/releases/download/v1.5.0/venera-ios-1.5.0%2B150.ipa",
-          "size": 15046636
+          "version": "1.5.3",
+          "date": "2025-10-13",
+          "localizedDescription": "1. Fix an issue where the app freezes after swiping back on Android. 544\r\n2. Enable minification when building for Android. 547\r\n3. Prevent the app from creating an archive download task when the archive URL is an empty string.",
+          "downloadURL": "https://github.com/venera-app/venera/releases/download/v1.5.3/venera-ios-1.5.3%2B153.ipa",
+          "size": 15047841
         },
         {
           "version": "1.4.5",
@@ -70,12 +70,12 @@
     {
       "appID": "com.github.wgh136.venera",
       "caption": "Update of Venera just got released!",
-      "date": "2025-09-03T16:31:34Z",
-      "identifier": "release-v1.5.0",
+      "date": "2025-10-13T12:47:27Z",
+      "identifier": "release-v1.5.3",
       "notify": true,
       "tintColor": "#0784FC",
-      "title": "v1.5.0 - Venera  03/09/25",
-      "url": "https://github.com/venera-app/venera/releases/tag/v1.5.0"
+      "title": "v1.5.3 - Venera  13/10/25",
+      "url": "https://github.com/venera-app/venera/releases/tag/v1.5.3"
     }
   ]
 }
