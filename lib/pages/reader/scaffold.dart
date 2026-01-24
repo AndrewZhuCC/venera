@@ -126,12 +126,14 @@ class _ReaderScaffoldState extends State<_ReaderScaffold> {
 
   @override
   Widget build(BuildContext context) {
+    final isOnChapterCommentsPage = context.reader.isOnChapterCommentsPage;
     return Stack(
       children: [
         Positioned.fill(child: widget.child),
-        if (appdata.settings['showPageNumberInReader'] == true)
+        if (appdata.settings['showPageNumberInReader'] == true && !isOnChapterCommentsPage)
           buildPageInfoText(),
-        buildStatusInfo(),
+        if (!isOnChapterCommentsPage)
+          buildStatusInfo(),
         AnimatedPositioned(
           duration: const Duration(milliseconds: 180),
           right: 16,
@@ -160,38 +162,77 @@ class _ReaderScaffoldState extends State<_ReaderScaffold> {
   }
 
   Widget buildTop() {
+    final epName =
+      context.reader.widget.chapters?.titles.elementAtOrNull(
+        context.reader.chapter - 1,
+      );
+
     return BlurEffect(
       child: Container(
         padding: EdgeInsets.only(top: context.padding.top),
         decoration: BoxDecoration(
           color: context.colorScheme.surface.toOpacity(0.92),
           border: Border(
-            bottom: BorderSide(color: Colors.grey.toOpacity(0.5), width: 0.5),
+            bottom: BorderSide(
+              color: Colors.grey.toOpacity(0.5),
+              width: 0.5,
+            ),
           ),
         ),
-        child: Row(
-          children: [
-            const SizedBox(width: 8),
-            const BackButton(),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                context.reader.widget.name,
-                style: ts.s18,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: context.padding.left,
+            right: context.padding.right,
+          ),
+          child: Row(
+            children: [
+              const SizedBox(width: 8),
+              const BackButton(),
+              const SizedBox(width: 8),
+              Expanded(
+                child: epName == null ? Text(
+                  context.reader.widget.name,
+                  style: ts.s18,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ) : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      context.reader.widget.name,
+                      style: ts.s16,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      epName,
+                      style: ts.s12,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Tooltip(
-              message: "Settings".tl,
-              child: IconButton(
-                icon: const Icon(Icons.settings),
-                onPressed: openSetting,
+              const SizedBox(width: 8),
+              if (shouldShowChapterComments())
+                Tooltip(
+                  message: "Chapter Comments".tl,
+                  child: IconButton(
+                    icon: const Icon(Icons.comment),
+                    onPressed: openChapterComments,
+                  ),
+                ),
+              Tooltip(
+                message: "Settings".tl,
+                child: IconButton(
+                  icon: const Icon(Icons.settings),
+                  onPressed: openSetting,
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-          ],
+              const SizedBox(width: 8),
+            ],
+          ),
         ),
       ),
     );
@@ -343,9 +384,11 @@ class _ReaderScaffoldState extends State<_ReaderScaffold> {
   }
 
   Widget buildBottom() {
-    var text = "E${context.reader.chapter} : P${context.reader.page}";
+    // Use maxPage for display (excluding chapter comments page)
+    final displayPage = context.reader.page.clamp(1, context.reader.maxPage);
+    var text = "E${context.reader.chapter} : P$displayPage";
     if (context.reader.widget.chapters == null) {
-      text = "P${context.reader.page}";
+      text = "P$displayPage";
     }
 
     final buttons = [
@@ -475,9 +518,10 @@ class _ReaderScaffoldState extends State<_ReaderScaffold> {
           ),
           LayoutBuilder(
             builder: (context, constrains) {
+              final small = (constrains.maxWidth - buttons.length * 50) < 120;
               return Row(
                 children: [
-                  if ((constrains.maxWidth - buttons.length * 42) > 80)
+                  if (!small)
                     Container(
                       height: 24,
                       padding: const EdgeInsets.fromLTRB(6, 2, 6, 0),
@@ -488,8 +532,13 @@ class _ReaderScaffoldState extends State<_ReaderScaffold> {
                       child: Center(child: Text(text)),
                     ).paddingLeft(16),
                   const Spacer(),
-                  ...buttons,
-                  const SizedBox(width: 4),
+                  for (var button in buttons)
+                    if (!small)
+                      button.paddingHorizontal(4)
+                    else
+                      ...[button, const Spacer()],
+                  if (!small)
+                    const SizedBox(width: 4),
                 ],
               );
             },
@@ -512,7 +561,13 @@ class _ReaderScaffoldState extends State<_ReaderScaffold> {
               : null,
         ),
         padding: EdgeInsets.only(bottom: context.padding.bottom),
-        child: child,
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: context.padding.left,
+            right: context.padding.right,
+          ),
+          child: child,
+        ),
       ),
     );
   }
@@ -520,12 +575,14 @@ class _ReaderScaffoldState extends State<_ReaderScaffold> {
   var sliderFocus = FocusNode();
 
   Widget buildSlider() {
+    // Clamp page to maxPage (excluding chapter comments page)
+    final displayPage = context.reader.page.clamp(1, context.reader.maxPage);
     return CustomSlider(
       focusNode: sliderFocus,
-      value: context.reader.page.toDouble(),
+      value: displayPage.toDouble(),
       min: 1,
       max: context.reader.maxPage
-          .clamp(context.reader.page, 1 << 16)
+          .clamp(displayPage, 1 << 16)
           .toDouble(),
       reversed: isReversed,
       divisions: (context.reader.maxPage - 1).clamp(2, 1 << 16),
@@ -605,7 +662,10 @@ class _ReaderScaffoldState extends State<_ReaderScaffold> {
     }
     var (imageIndex, data) = result;
     var fileType = detectFileType(data);
-    var filename = "${context.reader.widget.name}_${imageIndex + 1}${fileType.ext}";
+    // Save file name: ComicName_EP{chapter}_P{page}.{ext} to avoid conflict.
+    // The chapter index of different group is continuous, so we use chapter number is enough.
+    var filename =
+        "${context.reader.widget.name}_EP${context.reader.chapter}_P${imageIndex + 1}${fileType.ext}";
     saveFile(data: data, filename: filename);
   }
 
@@ -616,7 +676,8 @@ class _ReaderScaffoldState extends State<_ReaderScaffold> {
     }
     var (imageIndex, data) = result;
     var fileType = detectFileType(data);
-    var filename = "${context.reader.widget.name}_${imageIndex + 1}${fileType.ext}";
+    var filename =
+        "${context.reader.widget.name}_EP${context.reader.chapter}_P${imageIndex + 1}${fileType.ext}";
     Share.shareFile(data: data, filename: filename, mime: fileType.mime);
   }
 
@@ -650,6 +711,9 @@ class _ReaderScaffoldState extends State<_ReaderScaffold> {
           if (key == "quickCollectImage") {
             addDragListener();
           }
+          if (key == "showChapterComments" || key == "showChapterCommentsAtEnd") {
+            update();
+          }
           context.reader.update();
         },
       ),
@@ -657,12 +721,55 @@ class _ReaderScaffoldState extends State<_ReaderScaffold> {
     );
   }
 
+  bool shouldShowChapterComments() {
+    // Check if chapters exist
+    if (context.reader.widget.chapters == null) return false;
+
+    // Check if setting is enabled
+    var showChapterComments = appdata.settings.getReaderSetting(
+      context.reader.cid,
+      context.reader.type.sourceKey,
+      'showChapterComments',
+    );
+    if (showChapterComments != true) return false;
+
+    // Check if comic source supports chapter comments
+    var source = ComicSource.find(context.reader.type.sourceKey);
+    if (source == null || source.chapterCommentsLoader == null) return false;
+
+    return true;
+  }
+
+  void openChapterComments() {
+    var source = ComicSource.find(context.reader.type.sourceKey);
+    if (source == null) return;
+
+    var chapters = context.reader.widget.chapters;
+    if (chapters == null) return;
+
+    var chapterIndex = context.reader.chapter - 1;
+    var epId = chapters.ids.elementAt(chapterIndex);
+    var chapterTitle = chapters.titles.elementAt(chapterIndex);
+
+    showSideBar(
+      context,
+      ChapterCommentsPage(
+        comicId: context.reader.cid,
+        epId: epId,
+        source: source,
+        comicTitle: context.reader.widget.name,
+        chapterTitle: chapterTitle,
+      ),
+    );
+  }
+
   Widget buildEpChangeButton() {
+    final extraWidth = context.padding.left + context.padding.right;
     if (context.reader.widget.chapters == null) return const SizedBox();
     switch (showFloatingButtonValue) {
       case 0:
         return Container(
-          width: 58,
+          width: 58 + extraWidth,
           height: 58,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
@@ -680,7 +787,7 @@ class _ReaderScaffoldState extends State<_ReaderScaffold> {
       case -1:
       case 1:
         return SizedBox(
-          width: 58,
+          width: 58 + extraWidth,
           height: 58,
           child: Material(
             color: Theme.of(context).colorScheme.primaryContainer,
@@ -698,9 +805,10 @@ class _ReaderScaffoldState extends State<_ReaderScaffold> {
               borderRadius: BorderRadius.circular(16),
               child: Center(
                 child: Icon(
-                  showFloatingButtonValue == 1
-                      ? Icons.arrow_forward_ios
-                      : Icons.arrow_back_ios_outlined,
+                  _getArrowIcon(
+                    isReversed,
+                    showFloatingButtonValue,
+                  ),
                   size: 24,
                   color: Theme.of(context).colorScheme.onPrimaryContainer,
                 ),
@@ -710,6 +818,14 @@ class _ReaderScaffoldState extends State<_ReaderScaffold> {
         );
     }
     return const SizedBox();
+  }
+
+  IconData _getArrowIcon(bool reversed, int value) {
+    if (reversed) {
+      return value == 1 ? Icons.arrow_back_ios_outlined : Icons.arrow_forward_ios;
+    } else {
+      return value == 1 ? Icons.arrow_forward_ios : Icons.arrow_back_ios_outlined;
+    }
   }
 
   /// If there is only one image on screen, return it.

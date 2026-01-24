@@ -541,7 +541,7 @@ class PageJumpTarget {
           text: attributes?["text"] ?? attributes?["keyword"] ?? "",
           sourceKey: sourceKey,
           options: List.from(attributes?["options"] ?? []),
-        ),
+        )
       );
     } else if (page == "category") {
       var key = ComicSource.find(sourceKey)!.categoryData!.key;
