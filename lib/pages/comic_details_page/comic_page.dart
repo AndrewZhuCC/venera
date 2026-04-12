@@ -356,7 +356,10 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
 
   Widget buildActions() {
     bool isMobile = context.width < changePoint;
-    bool hasHistory = history != null && (history!.ep > 1 || history!.page > 1);
+    final displayHistory = history ?? comic.remoteHistory;
+    bool hasHistory =
+        displayHistory != null &&
+        (displayHistory.ep > 1 || displayHistory.page > 1);
     return SliverLazyToBoxAdapter(
       child: Column(
         children: [
@@ -443,7 +446,7 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
                 ),
               ],
             ).paddingHorizontal(16).paddingVertical(8),
-          if (history != null)
+          if (displayHistory != null)
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -459,9 +462,9 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
                   Builder(
                     builder: (context) {
                       bool haveChapter = comic.chapters != null;
-                      var page = history!.page;
-                      var ep = history!.ep;
-                      var group = history!.group;
+                      var page = displayHistory.page;
+                      var ep = displayHistory.ep;
+                      var group = displayHistory.group;
                       String text;
                       if (haveChapter) {
                         var epName = "E$ep";
@@ -700,7 +703,7 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
       return const SliverPadding(padding: EdgeInsets.zero);
     }
     return _ComicChapters(
-      history: history,
+      history: history ?? comic.remoteHistory,
       groupedMode: comic.chapters!.isGrouped,
     );
   }
